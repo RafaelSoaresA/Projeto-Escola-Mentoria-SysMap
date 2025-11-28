@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres_curso_db
+    restart: always
+    environment:
+      POSTGRES_USER: rafael-sabr
+      POSTGRES_PASSWORD: senha123
+      POSTGRES_DB: cursosDb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  usuariosdb:
+    image: postgres:15
+    container_name: postgres_usuarios_db
+    restart: always
+    environment:
+      POSTGRES_USER: rafael-sabr
+      POSTGRES_PASSWORD: senha123
+      POSTGRES_DB: usuariosDb
+    ports:
+      - "5433:5432"
+    volumes:
+      - usuarios_data:/var/lib/postgresql/data
+
+  mongodb:
+    image: mongo:6
+    container_name: mongodb_matriculas
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: rafael-sabr
+      MONGO_INITDB_ROOT_PASSWORD: senha123
+      MONGO_INITDB_DATABASE: matriculasDb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    restart: always
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    restart: always
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+volumes:
+  postgres_data:
+  usuarios_data:
+  mongodb_data:
